@@ -1,0 +1,84 @@
+AI ChatBot 使用手册 v3.0
+
+一、快速开始
+
+1. 配置 DeepSeek API Key
+   在环境变量中设置 DEEPSEEK_API_KEY，或修改 application.yml。
+
+2. 启动后端服务
+   运行 AiChatbotApplication 主类，服务启动在 http://localhost:8080。
+
+3. 启动前端
+   cd frontend && npm install && npm run dev
+   开发服务器启动在 http://localhost:5173。
+
+二、核心功能详解
+
+2.1 智能对话
+- AI 自动分析用户意图，决定调用工具、检索知识库还是直接回答
+- 支持多轮对话记忆（MessageWindowChatMemory，20轮窗口）
+- 支持流式输出（SSE），响应更加流畅
+- 支持 Skills 切换 AI 行为模式
+
+2.2 RAG 知识库 (检索增强生成)
+- 文档放入 src/main/resources/documents/ 目录
+- 系统启动时自动加载并进行向量化处理
+- 使用 AllMiniLmL6V2 本地嵌入模型（免费）
+- ContentRetriever 通过 AiServices 自动集成
+- 提问时 AI 自动判断是否需要检索知识库
+- 支持 txt、pdf、docx、md 格式
+
+2.3 工具调用 (Tool Calling + ToolProvider)
+内置4个工具，通过 ToolProvider 动态注入：
+- getWeather(city) — 天气查询，使用 wttr.in 免费 API
+- calculate(expression) — 数学计算，JavaScript ScriptEngine + 回退解析器
+- getCurrentDateTime(timezone) — 日期时间，默认 Asia/Shanghai
+- webFetch(url) — MCP 网页抓取，HttpURLConnection 直接抓取
+
+ToolRegistry 实现 LangChain4j 的 ToolProvider 接口，
+每个请求到来时动态生成工具映射表，可按请求上下文过滤工具。
+
+2.4 MCP 协议支持 (Model Context Protocol)
+双模式集成：
+- @Tool 模式：McpTool 作为 @Tool 注解 Bean，通过 ToolProvider 注入 AiServices
+- SSE 模式：McpSseController 实现 JSON-RPC 2.0 over SSE 协议
+无需 Node.js、无需外部 MCP Server、无需 API Key。
+
+2.5 Skills 技能系统
+提示词技能（修改 System Prompt）：
+- 通用助手、代码助手、翻译专家、写作助手、头脑风暴、知识问答
+
+动作技能（执行 API 调用）：
+- Wikipedia 搜索 — 搜索维基百科文章
+- Wikipedia 摘要 — 获取文章摘要
+
+三、配置说明
+
+| 配置项 | 说明 | 默认值 |
+|--------|------|--------|
+| DEEPSEEK_API_KEY | DeepSeek API Key | (必填) |
+| server.port | 服务端口 | 8080 |
+| langchain4j.open-ai.chat-model.model-name | AI模型 | deepseek-chat |
+| langchain4j.open-ai.chat-model.max-tokens | 最大token数 | 4096 |
+| langchain4j.open-ai.chat-model.temperature | 温度参数 | 0.7 |
+| rag.max-results | RAG检索结果数 | 3 |
+| rag.min-score | RAG最低相似度 | 0.6 |
+
+四、常见问题
+
+Q: 如何切换AI模型？
+A: 修改 application.yml 中的 langchain4j.open-ai.chat-model.model-name 配置。
+
+Q: 对话历史保存在哪里？
+A: 默认保存在内存中，服务重启后清空。可接入数据库实现持久化。
+
+Q: 如何添加自定义工具？
+A: 在 tool 包下创建 @Component 类，方法上添加 @Tool 注解，
+   ToolRegistry 的 ToolProvider 会自动发现并注册。
+
+Q: 如何添加新的知识文档？
+A: 将文档放入 src/main/resources/documents/ 目录，
+   调用 POST /api/rag/reload 接口重新加载。
+
+Q: MCP 需要额外安装什么吗？
+A: 不需要。MCP 完全自托管，不需要 Node.js、Python 或任何外部运行时。

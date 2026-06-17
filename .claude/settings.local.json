@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mvn compile *)",
+      "Bash(npx ctx7@latest *)",
+      "Bash(jar tf *)",
+      "Bash(javap *)"
+    ]
+  }
+}

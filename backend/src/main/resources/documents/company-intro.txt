@@ -1,0 +1,28 @@
+AI ChatBot 项目简介
+
+AI ChatBot 是一个基于 Spring Boot + LangChain4j + DeepSeek + Vue 3 的智能对话机器人学习项目。
+
+核心功能包括：
+1. 统一对话引擎 — AI自动判断工具调用/RAG检索/直接回答，用户无需手动设置
+2. 工具调用 (Tool Calling) — 天气查询(wttr.in)、数学计算、日期时间、MCP网页抓取
+3. RAG 知识库 — 基于检索增强生成技术，使用 AllMiniLmL6V2 本地嵌入模型
+4. MCP (Model Context Protocol) — 自托管 JSON-RPC 2.0 over SSE + @Tool 自动调用
+5. Skills 技能系统 — 提示词技能 + 动作技能 (Wikipedia搜索/摘要)
+
+技术栈：
+- 后端：Spring Boot 3.3.5, LangChain4j 1.0.0, DeepSeek Chat API
+- 嵌入模型：AllMiniLmL6V2 (本地运行，免费无需API Key)
+- 向量存储：InMemoryEmbeddingStore
+- 前端：Vue 3 + Vite
+- 构建：Maven (后端) / npm (前端)
+
+架构特点：
+- ToolProvider 模式：ToolRegistry 实现 ToolProvider 接口，动态供应工具到 AiServices
+- ContentRetriever 自动集成：RAG 通过 EmbeddingStoreContentRetriever 自动注入
+- 双模式对话：同步对话 + 流式 SSE 对话
+- MCP 完全自托管：无需 Node.js，无需外部 MCP Server
+
+项目定位：
+这是一个 AI 应用学习项目，涵盖了提示词工程、上下文工程、RAG、工具调用、
+MCP 协议、Skills 系统等 AI 应用开发的核心技术。适合学习 LangChain4j 框架
+和 AI 应用架构设计。
