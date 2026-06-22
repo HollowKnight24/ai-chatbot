@@ -68,20 +68,18 @@ ai-chatbot/
 
 - JDK 17+
 - Node.js 18+
-- DeepSeek API Key (注册地址: https://platform.deepseek.com)
+- DeepSeek API Key (注册地址: https://platform.deepseek.com) 或其它大模型的API Key
 
 ### 环境配置
 
-复制 `.env.local` 并填入你的 DeepSeek API Key：
+在 `application.yml` 中填入你的 model API Key：
 
-```bash
-# .env.local
-DEEPSEEK_API_KEY=sk-your-api-key-here
+```
+model:
+  api-key: xx(your model key)
 ```
 
 > API Key 获取地址: https://platform.deepseek.com/api_keys
->
-> `.env.local` 已在 `.gitignore` 中排除，不会被提交到版本控制。
 
 ### 后端启动
 
